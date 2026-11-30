@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sanket Patel's portfolio
 
-## Getting Started
+[Live site](https://sanketpatel.online/) · [Developer documentation](https://sanketpatel.online/developers) · [CI results](https://github.com/sanketpatel32/Resume/actions/workflows/ci.yml)
 
-First, run the development server:
+A Next.js and TypeScript portfolio for my work on backend systems, AI products, and local-first developer tools. The homepage combines project case studies with a scroll-driven WebGL experience. The site also serves Markdown through HTTP content negotiation and provides a contact API and MCP endpoint.
 
-```bash
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). To enable email delivery from the contact form, set `BREVO_API_KEY` and `CONTACT_EMAIL` in `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify changes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run lint
+npm run build
+npm start
+```
 
-## Learn More
+With the server running on port 3000, run `npm test` in a second terminal. The suite covers project case studies, Markdown negotiation, and public HTTP routes. The HTTP cases skip when the server is unavailable.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Routes live in [`src/app`](src/app). Portfolio content and presentation live in [`src/features/resume`](src/features/resume).
