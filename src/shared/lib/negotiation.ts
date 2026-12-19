@@ -20,13 +20,14 @@ interface AcceptEntry {
 function parseAccept(header: string): AcceptEntry[] {
   return header
     .split(",")
+    .filter((raw) => raw.trim() !== "")
     .map((raw) => {
       const parts = raw.trim().split(";").map((s) => s.trim());
       const type = parts[0].toLowerCase();
       let q = 1;
       for (const param of parts.slice(1)) {
         const [name, value] = param.split("=").map((s) => s.trim());
-        if (name === "q") {
+        if (name.toLowerCase() === "q") {
           const parsed = Number(value);
           if (!Number.isNaN(parsed)) q = Math.max(0, Math.min(1, parsed));
         }
@@ -88,12 +89,6 @@ export function preferredType(header: string | null | undefined): ProducesType |
   }
 
   return bestType;
-}
-
-/** True when an Accept header exists but matches nothing we produce. */
-export function isNotAcceptable(header: string | null | undefined): boolean {
-  if (!header || header.trim() === "") return false;
-  return preferredType(header) === null;
 }
 
 /** Add `Accept` to a Vary header without duplicating tokens (case-insensitive). */

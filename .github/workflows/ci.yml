@@ -30,4 +30,4 @@ jobs:
             cat "$RUNNER_TEMP/portfolio.log"
             exit 1
           fi
-          npm test
+          PORTFOLIO_REQUIRE_HTTP=1 npm test

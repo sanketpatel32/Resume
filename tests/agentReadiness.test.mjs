@@ -3,115 +3,26 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-// 1. Test Content Negotiation Logic
-test("parseAccept correctly parses headers with q-values and specificity", () => {
-  function parseAccept(header) {
-    return header
-      .split(",")
-      .map((raw) => {
-        const parts = raw.trim().split(";").map((s) => s.trim());
-        const type = parts[0].toLowerCase();
-        let q = 1;
-        for (const param of parts.slice(1)) {
-          const [name, value] = param.split("=").map((s) => s.trim());
-          if (name === "q") {
-            const parsed = Number(value);
-            if (!Number.isNaN(parsed)) {
-              q = Math.max(0, Math.min(1, parsed));
-            }
-          }
-        }
-        const specificity =
-          type === "*/*" ? 0 : type.endsWith("/*") ? 1 : 2;
-        return { type, q, specificity };
-      })
-      .filter((entry) => entry.type.length > 0);
-  }
+import { appendVaryAccept, preferredType } from "../src/shared/lib/negotiation.ts";
 
-  const entries = parseAccept("text/markdown;q=0.9, text/html, */*;q=0.1");
-  assert.equal(entries.length, 3);
-  assert.deepEqual(entries[0], { type: "text/markdown", q: 0.9, specificity: 2 });
-  assert.deepEqual(entries[1], { type: "text/html", q: 1, specificity: 2 });
-  assert.deepEqual(entries[2], { type: "*/*", q: 0.1, specificity: 0 });
+test("empty ranges default to HTML and parameter names ignore case", () => {
+  assert.equal(preferredType(null), "text/html");
+  assert.equal(preferredType(" , , "), "text/html");
+  assert.equal(preferredType("TEXT/HTML;Q=0, text/markdown;q=0.5"), "text/markdown");
+  assert.equal(preferredType("text/*;Q=0, */*;q=1"), null);
 });
 
-test("preferredType negotiates correctly based on acceptmarkdown spec", () => {
-  const PRODUCES = ["text/html", "text/markdown"];
+test("Vary appends Accept once without mistaking Accept-Encoding for it", () => {
+  const headers = new Headers({ Vary: "Accept-Encoding" });
+  appendVaryAccept(headers);
+  appendVaryAccept(headers);
+  assert.equal(headers.get("Vary"), "Accept-Encoding, Accept");
+  headers.set("Vary", "accept");
+  appendVaryAccept(headers);
+  assert.equal(headers.get("Vary"), "accept");
+});
 
-  function parseAccept(header) {
-    return header
-      .split(",")
-      .map((raw) => {
-        const parts = raw.trim().split(";").map((s) => s.trim());
-        const type = parts[0].toLowerCase();
-        let q = 1;
-        for (const param of parts.slice(1)) {
-          const [name, value] = param.split("=").map((s) => s.trim());
-          if (name === "q") {
-            const parsed = Number(value);
-            if (!Number.isNaN(parsed)) {
-              q = Math.max(0, Math.min(1, parsed));
-            }
-          }
-        }
-        const specificity =
-          type === "*/*" ? 0 : type.endsWith("/*") ? 1 : 2;
-        return { type, q, specificity };
-      })
-      .filter((entry) => entry.type.length > 0);
-  }
-
-  function matches(entry, candidate) {
-    if (entry.type === "*/*") return true;
-    if (entry.type.endsWith("/*")) {
-      return candidate.startsWith(entry.type.slice(0, -1));
-    }
-    return entry.type === candidate;
-  }
-
-  function preferredType(header) {
-    if (!header || header.trim() === "") return PRODUCES[0];
-    const entries = parseAccept(header);
-    if (entries.length === 0) return PRODUCES[0];
-
-    let bestType = null;
-    let bestQ = -1;
-    let bestPosition = Infinity;
-
-    for (const candidate of PRODUCES) {
-      let matched = null;
-      let matchedPosition = Infinity;
-
-      for (let idx = 0; idx < entries.length; idx++) {
-        const e = entries[idx];
-        if (!matches(e, candidate)) continue;
-        if (
-          matched === null ||
-          e.specificity > matched.specificity ||
-          (e.specificity === matched.specificity && idx < matchedPosition)
-        ) {
-          matched = e;
-          matchedPosition = idx;
-        }
-      }
-
-      if (matched === null) continue;
-      const matchedQ = matched.q;
-      if (matchedQ <= 0) continue;
-
-      if (
-        matchedQ > bestQ ||
-        (matchedQ === bestQ && matchedPosition < bestPosition)
-      ) {
-        bestQ = matchedQ;
-        bestPosition = matchedPosition;
-        bestType = candidate;
-      }
-    }
-
-    return bestType;
-  }
-
+test("preferredType negotiates HTML and Markdown", () => {
   // Basic markdown request
   assert.equal(preferredType("text/markdown"), "text/markdown");
 

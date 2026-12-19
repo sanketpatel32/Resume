@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   appendVaryAccept,
   hasFileExtension,
-  isNotAcceptable,
   markdownInternalPath,
   preferredType,
 } from "@/shared/lib/negotiation";
@@ -59,7 +58,7 @@ export function proxy(request: NextRequest) {
     return rewritten;
   }
 
-  if (isNotAcceptable(accept)) {
+  if (chosen === null) {
     return new Response(
       "406 Not Acceptable\n\nAvailable representations: text/html, text/markdown.\n",
       {

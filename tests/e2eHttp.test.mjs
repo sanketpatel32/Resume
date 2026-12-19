@@ -19,6 +19,10 @@ try {
   isServerRunning = false;
 }
 
+if (!isServerRunning && process.env.PORTFOLIO_REQUIRE_HTTP === "1") {
+  throw new Error('Portfolio HTTP tests require a 200 response from ' + BASE);
+}
+
 test("1. GET / with Accept: text/html returns 200, HTML, Vary: Accept, H1, and JSON-LD", { skip: !isServerRunning }, async () => {
   const res = await fetch(`${BASE}/`, {
     headers: { Accept: "text/html" },

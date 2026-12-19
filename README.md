@@ -23,6 +23,6 @@ npm run build
 npm start
 ```
 
-With the server running on port 3000, run `npm test` in a second terminal. The suite covers project case studies, Markdown negotiation, and public HTTP routes. The HTTP cases skip when the server is unavailable.
+With the server running on port 3000, run `npm test` in a second terminal. The suite covers project case studies, Markdown negotiation, and public HTTP routes. Local runs skip HTTP cases when the server is unavailable. CI sets `PORTFOLIO_REQUIRE_HTTP=1` so an unavailable server fails the test run. The negotiation tests exercise the same TypeScript module the proxy uses.
 
 Routes live in [`src/app`](src/app). Portfolio content and presentation live in [`src/features/resume`](src/features/resume).
